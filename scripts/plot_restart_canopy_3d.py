@@ -42,7 +42,7 @@ STRIP_ORDER = tuple(reversed(CATEGORIES))
 SHRUB = {7, 8, 9, 10, 11}
 GROUND = {"Primary": "#7F9F62", "Secondary": "#A9C08A", "Rangeland": "#D6C79B",
           "Pasture": "#BFD79A", "Cropland": "#E3D3A2"}
-PFT_COLORS = (*TOP_LAYER_COLORS[:1], "#174C32", *TOP_LAYER_COLORS[2:])
+PFT_COLORS = TOP_LAYER_COLORS
 TRUNK = "#6B4226"
 # Pallet height under the wood-product pile, as a fraction of the floor width.
 PALLET_HEIGHT = 0.012
