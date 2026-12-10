@@ -22,7 +22,7 @@ from plot_restart_canopy_gif import MIN_FRAME_MS, OUTPUT, make_gif
 NEEDLELEAF = {2, 3}
 GRASS = {12, 13, 14, 15}
 TRUNK = "#6B4226"
-CROWN_ALPHA = 0.48
+CROWN_ALPHA = 0.85
 # Upper trunk width and lower crown width, as fractions of the x-axis range.
 MAX_TRUNK = 0.0035
 MIN_CROWN = 0.01

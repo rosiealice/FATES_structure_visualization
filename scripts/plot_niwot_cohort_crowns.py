@@ -282,7 +282,9 @@ def plot_area_proportional(site, date, case, restart_suffix, patches, labels, po
         pfts.update(nocomp_pfts[patch[0]] for group in groups.values() for patch, _ in group)
     if legend_pfts is not None:
         pfts = set(legend_pfts)
-    handles = [Patch(facecolor=matplotlib.colors.to_rgba(colors[pft - 1], 0.48),
+    # Illustrated trees (draw_cohort) are nearly opaque; boxes are translucent.
+    legend_alpha = 0.85 if draw_cohort is not None else 0.48
+    handles = [Patch(facecolor=matplotlib.colors.to_rgba(colors[pft - 1], legend_alpha),
                      edgecolor=colors[pft - 1], label=f"PFT {pft}")
                for pft in sorted(pfts) if pft]
     if not top_layer_only:
