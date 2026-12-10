@@ -37,8 +37,8 @@ from plot_restart_canopy_gif import (
 NEEDLELEAF = {2, 3}
 GRASS = {12, 13, 14, 15}
 CATEGORIES = {**LAND_USE, **OTHER_LAND_USE}
-# Floor strips run from cropland on the left to primary land on the right.
-STRIP_ORDER = tuple(reversed(CATEGORIES))
+# Floor strips run from primary land on the left to cropland on the right.
+STRIP_ORDER = tuple(CATEGORIES)
 SHRUB = {7, 8, 9, 10, 11}
 GROUND = {"Primary": "#7F9F62", "Secondary": "#A9C08A", "Rangeland": "#D6C79B",
           "Pasture": "#BFD79A", "Cropland": "#E3D3A2"}
