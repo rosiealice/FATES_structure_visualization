@@ -275,6 +275,9 @@ def render(frame, scene, window, scale=1):
     placed = place(plants(points, patches, labels, pft_labels, cells, side,
                           scene["n_scale"]), cells)
     plotter = pv.Plotter(off_screen=True, window_size=window)
+    def font_size(size):
+        return max(1, round(size * window[0] / WINDOW[0]))
+
     plotter.set_background("white", top="#DCEBF7")
     for (name, nocomp), (x0, x1, y0, y1) in cells.items():
         plotter.add_mesh(pv.Box(bounds=(x0, x1, y0, y1, -1.5, 0)),
@@ -315,7 +318,7 @@ def render(frame, scene, window, scale=1):
                          line_width=1)
     plotter.add_point_labels(
         np.column_stack((np.zeros(len(ticks)), np.full(len(ticks), side), ticks * exaggeration)),
-        [f"{tick:g} m " for tick in ticks], font_size=22, text_color="#333333",
+        [f"{tick:g} m " for tick in ticks], font_size=font_size(22), text_color="#333333",
         shape=None, show_points=False, always_visible=True, justification_horizontal="right")
     levels = []
     for name, (x0, x1) in strips.items():
@@ -325,7 +328,7 @@ def render(frame, scene, window, scale=1):
         levels[level:level + 1] = [x]
         y, z = -(0.05 + 0.03 * level) * side, -0.07 * level * side
         plotter.add_mesh(pv.Line((x, 0, 0), (x, y, z)), color=GROUND[name], line_width=3)
-        plotter.add_point_labels([(x, y, z)], [name], font_size=26, bold=True,
+        plotter.add_point_labels([(x, y, z)], [name], font_size=font_size(26), bold=True,
                                  text_color="#222222", shape=None, show_points=False,
                                  always_visible=True, justification_horizontal="center",
                                  justification_vertical="top")
@@ -338,26 +341,26 @@ def render(frame, scene, window, scale=1):
                          line_width=1.5)
         plotter.add_point_labels([(-0.035 * side, y, 0)],
                                  [f"{scene['pft_names'][nocomp]} " if nocomp else "bare "],
-                                 font_size=18, text_color="#333333", shape=None,
+                                 font_size=font_size(18), text_color="#333333", shape=None,
                                  show_points=False, always_visible=True,
                                  justification_horizontal="right")
     country, lat, lon = scene["location"]
     coordinates = (f"{abs(lat):.4g}°{'N' if lat >= 0 else 'S'}, "
                    f"{abs(lon):.4g}°{'E' if lon >= 0 else 'W'}")
     plotter.add_text(scene["site"].replace("_", " "), position=(0.02, 0.93), viewport=True,
-                     font_size=34, color="#111111", font="arial")
+                     font_size=font_size(34), color="#111111", font="arial")
     plotter.add_text(f"{country} · {coordinates}", position=(0.02, 0.885), viewport=True,
-                     font_size=16, color="#333333", font="arial")
+                     font_size=font_size(16), color="#333333", font="arial")
     plotter.add_text(frame["date"][:10], position=(0.75, 0.93), viewport=True,
-                     font_size=28, color="#111111", font="courier")
+                     font_size=font_size(28), color="#111111", font="courier")
     note = (f"1 plant = {scene['n_scale']:g} individuals · "
             f"{side:.0f} m × {side:.0f} m grid cell")
     if exaggeration > 1.01:
         note += f" · heights ×{exaggeration:.1f}"
-    plotter.add_text(note, position=(0.02, 0.02), viewport=True, font_size=13,
+    plotter.add_text(note, position=(0.02, 0.02), viewport=True, font_size=font_size(13),
                      color="#444444", font="arial")
     plotter.add_text(f"100-year wood products (grid cell): {frame['wood_product']:.2f} g C/m2",
-                     position=(0.02, 0.055), viewport=True, font_size=13,
+                     position=(0.02, 0.055), viewport=True, font_size=font_size(13),
                      color="#63452E", font="arial")
     plotter.camera.position = (-0.75 * side, -1.45 * side, 1.05 * side)
     plotter.camera.focal_point = (0.47 * side, 0.42 * side, 0.08 * side)
@@ -402,7 +405,7 @@ def add_legend(image, pfts, pft_names):
 
 
 def make_gif(rundir, member, locations, frame_ms, n_scale, outdir, png_scale,
-             pft_names, archive_root=None, window=WINDOW):
+             pft_names, archive_root=None, window=WINDOW, png_outdir=None):
     case, restarts = find_restarts(rundir, member, archive_root)
     if not restarts:
         print(f"Skipping {rundir}: no settled member {member:04d} restarts", flush=True)
@@ -435,7 +438,8 @@ def make_gif(rundir, member, locations, frame_ms, n_scale, outdir, png_scale,
                    loop=0, optimize=True)
     print(f"Saved {path} ({len(images)} frames, {frames[0]['date'][:10]} to "
           f"{frames[-1]['date'][:10]}, {frame_ms} ms/frame)", flush=True)
-    png = outdir / f"{case}_member{member:04d}_canopy_3d_{frames[-1]['date'][:10]}.png"
+    png = (png_outdir if png_outdir is not None else outdir) / (
+        f"{case}_member{member:04d}_canopy_3d_{frames[-1]['date'][:10]}.png")
     render(frames[-1], scene, window, scale=png_scale).save(png)
     print(f"Saved {png}", flush=True)
     return path
@@ -458,7 +462,9 @@ def main():
                         help="Resolution multiplier for the last-restart PNG (default: 2)")
     parser.add_argument("--width", type=int, default=WINDOW[0],
                         help=f"GIF width in pixels (default: {WINDOW[0]}; height preserves aspect ratio)")
-    parser.add_argument("--outdir", type=Path, default=OUTPUT.parent / "restart_canopy_3d")
+    parser.add_argument("--outdir", type=Path, default=OUTPUT.parent / "restart_canopy_3d_gif")
+    parser.add_argument("--png-outdir", type=Path,
+                        help="Directory for PNGs (default: same as --outdir)")
     args = parser.parse_args()
     if args.n_scale <= 0:
         parser.error("--n-scale must be positive")
@@ -470,10 +476,13 @@ def main():
     locations = read_site_locations(args.locations)
     pft_names = read_pft_names(args.pft_parameters)
     args.outdir.mkdir(parents=True, exist_ok=True)
+    if args.png_outdir is not None:
+        args.png_outdir.mkdir(parents=True, exist_ok=True)
     for rundir in args.rundirs:
         make_gif(rundir, args.member, locations, args.frame_ms, args.n_scale, args.outdir,
                  args.png_scale, pft_names, archive_root=args.archive_root,
-                 window=(args.width, round(args.width * WINDOW[1] / WINDOW[0])))
+                 window=(args.width, round(args.width * WINDOW[1] / WINDOW[0])),
+                 png_outdir=args.png_outdir)
 
 
 if __name__ == "__main__":

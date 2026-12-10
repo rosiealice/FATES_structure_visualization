@@ -108,7 +108,9 @@ def main():
                         help="GIF frame resolution; the figure is 24x15 inches (default: 80)")
     parser.add_argument("--png-dpi", type=int, default=150,
                         help="Resolution of the last-restart PNG (default: 150)")
-    parser.add_argument("--outdir", type=Path, default=OUTPUT.parent / "restart_canopy_trees")
+    parser.add_argument("--outdir", type=Path, default=OUTPUT.parent / "restart_canopy_trees_gif")
+    parser.add_argument("--png-outdir", type=Path,
+                        help="Directory for PNGs (default: same as --outdir)")
     args = parser.parse_args()
     if args.n_scale <= 0:
         parser.error("--n-scale must be positive")
@@ -116,10 +118,13 @@ def main():
         parser.error(f"--frame-ms must be at least {MIN_FRAME_MS}")
     locations = read_site_locations(args.locations)
     args.outdir.mkdir(parents=True, exist_ok=True)
+    if args.png_outdir is not None:
+        args.png_outdir.mkdir(parents=True, exist_ok=True)
     for rundir in args.rundirs:
         make_gif(rundir, args.member, locations, None, args.dpi,
                  args.outdir, draw_cohort=tree_drawer(args.n_scale), name="canopy_trees",
-                 png_dpi=args.png_dpi, frame_ms=args.frame_ms, archive_root=args.archive_root)
+                 png_dpi=args.png_dpi, frame_ms=args.frame_ms, archive_root=args.archive_root,
+                 png_outdir=args.png_outdir)
 
 
 if __name__ == "__main__":

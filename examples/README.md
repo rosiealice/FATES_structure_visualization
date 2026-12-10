@@ -11,7 +11,7 @@ them with your own paths on another system. Outputs with matching names in
 python scripts/plot_restart_canopy_trees.py \
   /cluster/work/users/rosief/noresm/Changbaishan_ngc_lh_1850extremes_retry1/run \
   --archive-root /cluster/work/users/rosief/archive \
-  --outdir figures/restart_canopy_trees
+  --outdir figures/restart_canopy_trees_gif --png-outdir figures/restart_canopy_trees_png
 ```
 
 This writes a GIF with one frame per settled restart and a PNG of the latest
@@ -24,7 +24,7 @@ python scripts/plot_restart_canopy_gif.py \
   /cluster/work/users/rosief/noresm/Changbaishan_ngc_lh_1850extremes_retry1/run \
   --archive-root /cluster/work/users/rosief/archive \
   --duration 8 \
-  --outdir figures/restart_canopy_gifs
+  --outdir figures/restart_canopy_plain
 ```
 
 ## One site: 3D
@@ -34,7 +34,7 @@ python scripts/plot_restart_canopy_3d.py \
   /cluster/work/users/rosief/noresm/Changbaishan_ngc_lh_1850extremes_retry1/run \
   --archive-root /cluster/work/users/rosief/archive \
   --pft-parameters /cluster/work/users/rosief/git/meristem/experiments/NGC_calibration/params/default_fates_param.json \
-  --outdir figures/restart_canopy_3d
+  --outdir figures/restart_canopy_3d_gif --png-outdir figures/restart_canopy_3d_png
 ```
 
 The parameter JSON supplies PFT names. Use the parameter file associated with
@@ -56,7 +56,7 @@ done
 python scripts/plot_restart_canopy_3d.py "${runs[@]}" \
   --archive-root /cluster/work/users/rosief/archive \
   --pft-parameters /cluster/work/users/rosief/git/meristem/experiments/NGC_calibration/params/default_fates_param.json \
-  --outdir figures/restart_canopy_3d
+  --outdir figures/restart_canopy_3d_gif --png-outdir figures/restart_canopy_3d_png
 ```
 
 To render the same runs in 2D, reuse the `runs` array:
@@ -64,7 +64,7 @@ To render the same runs in 2D, reuse the `runs` array:
 ```bash
 python scripts/plot_restart_canopy_trees.py "${runs[@]}" \
   --archive-root /cluster/work/users/rosief/archive \
-  --outdir figures/restart_canopy_trees
+  --outdir figures/restart_canopy_trees_gif --png-outdir figures/restart_canopy_trees_png
 ```
 
 ## Static 2D cohort plot
@@ -91,6 +91,11 @@ under 40 MB, checking frame count and duration after downscaling. It requires
 the Betzy Python and FFmpeg modules and the account specified in the script;
 adjust the Slurm settings for your account and system. Submit from the
 repository root:
+
+3D GIFs are written to `figures/restart_canopy_3d_gif/` and PNGs to
+`figures/restart_canopy_3d_png/`. Tree GIFs and PNGs are similarly separated
+into `figures/restart_canopy_trees_gif/` and `figures/restart_canopy_trees_png/`.
+Plain cohort GIFs are in `figures/restart_canopy_plain/`.
 
 ```bash
 mkdir -p logs

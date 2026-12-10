@@ -27,7 +27,7 @@ from plot_niwot_cohort_crowns import (
 from restart_crown_data import read_cohorts
 
 
-OUTPUT = Path(__file__).resolve().parent.parent / "figures" / "restart_canopy_gifs"
+OUTPUT = Path(__file__).resolve().parent.parent / "figures" / "restart_canopy_plain"
 MIN_FRAME_MS = 20
 # Skip restarts modified this recently: they may still be being written.
 SETTLE_SECONDS = 120
@@ -116,7 +116,7 @@ def render(fig, dpi):
 
 
 def make_gif(rundir, member, locations, duration_ms, dpi, outdir, draw_cohort=None,
-             name="canopy", png_dpi=None, frame_ms=None, archive_root=None):
+             name="canopy", png_dpi=None, frame_ms=None, archive_root=None, png_outdir=None):
     """Write a GIF lasting ``duration_ms``, or showing every restart for ``frame_ms``."""
     case, restarts = find_restarts(rundir, member, archive_root)
     if not restarts:
@@ -152,7 +152,8 @@ def make_gif(rundir, member, locations, duration_ms, dpi, outdir, draw_cohort=No
           f"{list(frames)[-1][:10]}, {frame_ms} ms/frame)", flush=True)
     if png_dpi:
         last = list(frames)[-1]
-        png = outdir / f"{case}_member{member:04d}_{name}_{last[:10]}.png"
+        png = (png_outdir if png_outdir is not None else outdir) / (
+            f"{case}_member{member:04d}_{name}_{last[:10]}.png")
         fig = figure(last)
         fig.savefig(png, dpi=png_dpi)
         plt.close(fig)

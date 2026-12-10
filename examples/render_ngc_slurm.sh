@@ -27,8 +27,8 @@ sites=(Ailaoshan Bawangling Changbaishan Dinghushan Duke Harvard Hurdal
        Sodankyla Talladega)
 site=${sites[${SLURM_ARRAY_TASK_ID:?}]}
 run="$run_root/${site}_ngc_lh_1850extremes_retry1/run"
-mkdir -p "$output/.work" "$output/restart_canopy_3d" "$output/restart_canopy_trees" \
-    "$output/restart_canopy_gifs" "$output/static"
+mkdir -p "$output/.work" "$output/restart_canopy_3d_gif" "$output/restart_canopy_3d_png" "$output/restart_canopy_trees_gif" "$output/restart_canopy_trees_png" \
+    "$output/restart_canopy_plain" "$output/static"
 work=$(mktemp -d "$output/.work/${site}-${SLURM_JOB_ID}.XXXXXX")
 echo "Rendering $site; work directory: $work"
 
@@ -56,7 +56,7 @@ python -u scripts/plot_niwot_cohort_crowns.py --site "$site" --restart "$restart
     --all-cohorts --slide --all-land-use --top-layer-only --group-pft --outdir "$work/static"
 
 shopt -s nullglob
-for pair in "3d:restart_canopy_3d" "trees:restart_canopy_trees" "boxes:restart_canopy_gifs"; do
+for pair in "3d:restart_canopy_3d_gif" "trees:restart_canopy_trees_gif" "boxes:restart_canopy_plain"; do
     source_dir=${pair%%:*}
     destination=${pair#*:}
     gifs=("$work/$source_dir"/*.gif)
@@ -98,7 +98,15 @@ PY
         exit 1
     fi
     mv -f "$gif" "$output/$destination/"
-    for png in "$work/$source_dir"/*.png; do mv -f "$png" "$output/$destination/"; done
+    for png in "$work/$source_dir"/*.png; do
+        if [[ $source_dir == 3d ]]; then
+            mv -f "$png" "$output/restart_canopy_3d_png/"
+        elif [[ $source_dir == trees ]]; then
+            mv -f "$png" "$output/restart_canopy_trees_png/"
+        else
+            mv -f "$png" "$output/$destination/"
+        fi
+    done
 done
 for file in "$work/static"/*; do mv -f "$file" "$output/static/"; done
 echo "Finished $site"

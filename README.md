@@ -41,6 +41,8 @@ followed by `_`. 3D rendering additionally requires a FATES parameter JSON with
 `parameters.fates_pftname.data`; supply the parameter file corresponding to the
 simulation. Run any script with `--help` for further options. Without `--outdir`,
 outputs are written under the repository's `figures/` directory.
+The 3D `--width` option changes image resolution; text scales with the width.
+Use `--png-outdir` with the 3D or 2D tree script to save PNGs separately from GIFs.
 
 The tree and 3D scripts create a GIF and a PNG for the last restart. The 3D
 log pile represents the grid-cell `prod100c_g` wood-product pool, not just
